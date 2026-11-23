@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Find UX, UI, graphic and product design internships and co-ops in Canada and the US. Filter by term and location, save jobs, track applications and build your resume." />
+  <meta name="theme-color" content="#002e32" />
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/images/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+  <meta property="og:site_name" content="InternUX" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Resume · InternUX" />
+  <meta property="og:description" content="Find UX, UI, graphic and product design internships and co-ops in Canada and the US. Filter by term and location, save jobs, track applications and build your resume." />
+  <meta property="og:image" content="/images/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="InternUX: Find design internships in Canada and the US" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>Resume · InternUX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&display=swap" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="resume-view">
+  <!-- Download page: shows the resume on its own. "Save as PDF" in the print dialog downloads it. -->
+  <div class="resume-toolbar no-print">
+    <a class="back-link" href="/resumes.html">← All resumes</a>
+    <button type="button" class="btn" id="print-btn">Download PDF</button>
+  </div>
+  <p class="resume-tip no-print">In the print window, choose <strong>Save as PDF</strong> as the destination.</p>
+  <div id="resume"><p class="muted">Loading…</p></div>
+
+  <script type="module">
+    import { api, escapeHtml, loginUrl } from "/js/common.js";
+    import { renderResume, ensureFonts, designOf } from "/js/resume-render.js";
+
+    const params = new URLSearchParams(location.search);
+    const box = document.querySelector("#resume");
+    document.querySelector("#print-btn").addEventListener("click", () => window.print());
+
+    try {
+      const { resume } = await api(`/resumes/${params.get("id")}`);
+      document.title = `${resume.name || resume.title} – Resume`; // becomes the PDF's file name
+      box.innerHTML = renderResume(resume);
+      // Wait for the resume's Google Fonts so the PDF uses them
+      const d = designOf(resume);
+      await ensureFonts([d.headingFont, d.bodyFont]);
+      await document.fonts?.ready;
+      if (params.get("print") === "1") {
+        setTimeout(() => window.print(), 300);
+      }
+    } catch (err) {
+      if (err.status === 401) location.href = loginUrl();
+      else box.innerHTML = `<p class="empty error">${escapeHtml(err.message)}</p>`;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# Refreshes the internship listings every day, automatically.
+#
+# GitHub runs this on its own computers, so your laptop can be off.
+# It pulls new postings from Adzuna, fills in terms and logos, retires
+# postings that have closed, and removes non-design roles.
+#
+# Setup (once): GitHub repo > Settings > Secrets and variables > Actions >
+# "New repository secret", and add each of the secrets listed under `env` below,
+# with the same values as your .env file.
+#
+# Run it any time: GitHub repo > Actions > "Refresh internships" > "Run workflow".
+
+name: Refresh internships
+
+on:
+  schedule:
+    # Every day at 10:17 UTC (5:17 a.m. in Toronto during winter, 6:17 a.m. in summer).
+    # GitHub may start scheduled runs a little late when it's busy.
+    - cron: "17 10 * * *"
+  workflow_dispatch: # adds a "Run workflow" button for refreshing by hand
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+      ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+      LOGO_DEV_TOKEN: ${{ secrets.LOGO_DEV_TOKEN }}
+      LOGO_DEV_SECRET_KEY: ${{ secrets.LOGO_DEV_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Import new internships from Adzuna
+        run: npm run seed
+
+      - name: Remove non-design roles and fix terms
+        run: npm run clean-jobs

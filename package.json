@@ -1,0 +1,24 @@
+{
+  "name": "ix-job-board",
+  "version": "1.0.0",
+  "description": "Ontario product design / UX internship job board (Persistent Data project)",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node --watch index.js",
+    "start": "node index.js",
+    "test-db": "node scripts/test-connection.js",
+    "seed": "node scripts/seed-adzuna.js",
+    "find-logos": "node scripts/find-logos.js",
+    "clean-jobs": "node scripts/clean-jobs.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^5.1.0",
+    "mongodb": "^7.9.0",
+    "mongoose": "^8.9.0"
+  }
+}
