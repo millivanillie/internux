@@ -69,6 +69,7 @@ public/             the website pages, styles and browser JavaScript
 ## Credits
 
 Job listings: Jobs by [Adzuna](https://www.adzuna.ca). Postal code locations © OpenStreetMap contributors (ODbL).
+Logos: logos from Logo.Dev (https://www.logo.dev/login?redirect_url=%2Fdashboard%2Fapi-keys).
 
 ## Keeping jobs up to date
 
