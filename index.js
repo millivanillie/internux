@@ -32,6 +32,8 @@ app.use("/api/me", meRouter);
 app.use("/api/companies", companiesRouter);
 app.use("/api/resumes", resumesRouter);
 
+app.get("/", (req, res) => res.redirect("/index.html"));
+
 app.use("/api", (req, res) => res.status(404).json({ error: "Not found" }));
 
 // Any other page that doesn't exist gets the branded 404 page.
